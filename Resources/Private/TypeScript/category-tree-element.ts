@@ -112,6 +112,9 @@ export class EditableCategoryTree extends Tree {
   protected override allowNodeDrag: boolean = true;
   protected override allowNodeSorting: boolean = true;
 
+  // The latest reload of the whole tree, see resetFilter().
+  private reload: Promise<void> | null = null;
+
   public sendChangeCommand(data: NodeChangeCommandDataInterface): void {
     let params: string = '';
     let targetUid: string = '0';
@@ -409,6 +412,25 @@ export class EditableCategoryTree extends Tree {
     super.errorNotification(error);
   }
 
+  /**
+  * Announces a cleared search once the unfiltered nodes are back, so the navigation
+  * component can reveal the selected node in them. Core 14.3 dispatches
+  * `typo3:tree:filter-reset` for this and waits for the reload it may start; 13.4 has no
+  * such event and leaves that reload running, so it is awaited here.
+  */
+  public override async resetFilter(): Promise<void> {
+    this.reload = null;
+    await super.resetFilter();
+    await this.reload;
+    this.dispatchEvent(new CustomEvent('typo3:categorytree:filter-reset'));
+  }
+
+  public override loadData(): Promise<void> {
+    this.reload = super.loadData();
+
+    return this.reload;
+  }
+
   private requestTreeUpdate(params: string): Promise<any> {
     return (new AjaxRequest(top.TYPO3.settings.ajaxUrls.record_process))
       .post(params, {
@@ -521,6 +543,7 @@ export class CategoryTreeNavigationComponent extends TreeModuleState(LitElement)
           @typo3:tree:node-selected=${this.loadContent}
           @typo3:tree:node-context=${this.showContextMenu}
           @typo3:tree:nodes-prepared=${this.selectActiveNodeInLoadedNodes}
+          @typo3:categorytree:filter-reset=${this.revealSelectedNode}
         ></typo3-backend-navigation-component-category-tree-tree>
       </div>
     `)}`;
@@ -565,6 +588,37 @@ export class CategoryTreeNavigationComponent extends TreeModuleState(LitElement)
 
     return this.tree;
   }
+
+  /**
+  * Clearing the search swaps the filtered nodes for the unfiltered ones, in which the
+  * selected category may be collapsed or not loaded at all. Loads it through its rootline
+  * if needed and expands its ancestors, like core 14.3's TreeModuleState.revealActiveNode(),
+  * which 13.4 lacks.
+  */
+  private readonly revealSelectedNode = async (): Promise<void> => {
+    const tree = this.resolveTree();
+    await this.fetchActiveNodeIfMissing();
+    const node = tree.getSelectedNodes()[0];
+    // A search typed in the meantime has replaced the nodes again.
+    if (!node || tree.searchTerm) {
+      return;
+    }
+    await tree.expandNodeParents(node);
+    // 13.4 restores the unfiltered nodes without the proxy that re-renders the tree when
+    // one of them changes.
+    tree.requestUpdate();
+    await tree.updateComplete;
+    // 13.4 only has a private equivalent of the scroll method.
+    const scrollable = tree as unknown as {
+      scrollNodeIntoViewIfNeeded?: (node: TreeNodeInterface) => void,
+      scrollNodeIntoVisibleArea?: (node: TreeNodeInterface) => void,
+    };
+    if (scrollable.scrollNodeIntoViewIfNeeded) {
+      scrollable.scrollNodeIntoViewIfNeeded(node);
+    } else {
+      scrollable.scrollNodeIntoVisibleArea?.(node);
+    }
+  };
 
   private readonly refresh = (): void => {
     this.resolveTree()?.refreshOrFilterTree();
