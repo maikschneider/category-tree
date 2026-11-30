@@ -42,3 +42,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `excludeCategories` covers the whole branch: a category below an excluded one can no longer
   be used as an entry point or a category mount, or be read by uid or rootline, also when a
   hidden, scheduled or deleted category sits in between.
+- The Categories module follows its own settings: a category passed as `category=<uid>` that
+  its tree hides through `excludeCategories` or `showHiddenCategories` no longer opens in the
+  record form.

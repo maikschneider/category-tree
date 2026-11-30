@@ -16,7 +16,10 @@ The Categories module
 :guilabel:`Content > Categories` (:guilabel:`Web > Categories` on TYPO3 13.4)
 exists purely to manage the tree. Selecting a category opens it in the regular
 TYPO3 record form, where every field of the category can be edited.
-:guilabel:`Close` returns to the module.
+:guilabel:`Close` returns to the module. The module follows its own
+:ref:`settings <configuration-module-settings>`: an excluded category and
+everything below it, a hidden category while the module hides hidden ones, and
+a category outside the user's category mounts do not open.
 
 Integrators can switch the module off with
 :confval:`extconf-enableCategoryModule`.

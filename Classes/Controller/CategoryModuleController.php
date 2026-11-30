@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace MaikSchneider\CategoryTree\Controller;
 
-use MaikSchneider\CategoryTree\Configuration\CategoryTreeConfiguration;
+use MaikSchneider\CategoryTree\Configuration\ModuleSettingsResolver;
 use MaikSchneider\CategoryTree\Domain\Repository\CategoryTreeRepository;
 use MaikSchneider\CategoryTree\Security\CategoryPermissions;
 use Psr\Http\Message\ResponseInterface;
@@ -31,7 +31,7 @@ class CategoryModuleController
         private readonly ModuleTemplateFactory $moduleTemplateFactory,
         private readonly UriBuilder $uriBuilder,
         private readonly CategoryTreeRepository $categoryTreeRepository,
-        private readonly CategoryTreeConfiguration $configuration,
+        private readonly ModuleSettingsResolver $settingsResolver,
         private readonly CategoryPermissions $categoryPermissions,
     ) {
     }
@@ -60,9 +60,13 @@ class CategoryModuleController
 
     private function categoryExists(int $categoryUid): bool
     {
-        $includeHidden = $this->configuration->shouldShowHiddenCategories();
+        $settings = $this->settingsResolver->resolveForModule(self::MODULE_IDENTIFIER);
 
-        return $this->categoryTreeRepository->findByUid($categoryUid, $includeHidden) !== null
+        return $this->categoryTreeRepository->findByUid(
+            $categoryUid,
+            $settings->showHiddenCategories,
+            $settings->excludeCategories
+        ) !== null
             && $this->categoryPermissions->isAccessible($categoryUid);
     }
 

@@ -28,8 +28,8 @@
 				<target>Kategorie nicht gefunden</target>
 			</trans-unit>
 			<trans-unit id="module.unknownCategory.message" approved="yes">
-				<source>The selected category no longer exists. It may have been deleted in the meantime.</source>
-				<target>Die ausgewählte Kategorie existiert nicht mehr. Möglicherweise wurde sie zwischenzeitlich gelöscht.</target>
+				<source>The selected category does not exist or is not available in this module.</source>
+				<target>Die ausgewählte Kategorie existiert nicht oder ist in diesem Modul nicht verfügbar.</target>
 			</trans-unit>
 		</body>
 	</file>
