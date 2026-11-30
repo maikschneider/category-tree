@@ -27,8 +27,10 @@ excludeCategories = 51
 
 An excluded category is dropped before the hierarchy is built, together with everything
 below it, so the whole branch disappears — from the tree, from a search and from the
-rootline. A category inside an excluded branch cannot serve as an entry point either. The records themselves are untouched, and a module can exclude a different set,
-see [ModuleSettings.md](ModuleSettings.md).
+rootline. A category inside an excluded branch cannot serve as an entry point either, even
+when a hidden, scheduled or deleted category sits in between. The records themselves are
+untouched, and a module can exclude a different set, see
+[ModuleSettings.md](ModuleSettings.md).
 
 With `showRootNode = 1` (the default) a synthetic node is rendered above the entry points.
 Its identifier is `0`, and selecting it removes the `category` parameter from the module

@@ -81,6 +81,18 @@ final class CategoryTreeRepositoryTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function aDeletedCategoryDoesNotCutADescendantOffItsExcludedBranch(): void
+    {
+        // Deleting a category through DataHandler leaves its children in place.
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/sys_category_deleted_branch.csv');
+
+        self::assertNotNull($this->subject->findByUid(14));
+        self::assertNull($this->subject->findByUid(13));
+        self::assertSame([], $this->subject->findTree([14], true, [5]));
+        self::assertNull($this->subject->findByUid(14, true, [5]));
+    }
+
+    #[Test]
     public function findChildrenLeavesOutExcludedCategories(): void
     {
         $children = $this->subject->findChildren(1, true, [3]);

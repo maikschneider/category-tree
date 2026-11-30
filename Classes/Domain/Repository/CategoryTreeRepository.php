@@ -6,7 +6,6 @@ namespace MaikSchneider\CategoryTree\Domain\Repository;
 
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
-use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Database\Query\Restriction\HiddenRestriction;
 
 /**
@@ -251,8 +250,8 @@ class CategoryTreeRepository
      *
      * An excluded category is dropped from this map together with everything below it, so
      * no part of the branch can be reached by uid either, e.g. as an entry point. Branches are
-     * resolved on the whole hierarchy, so a hidden or scheduled category in between does not
-     * cut a visible descendant off its excluded ancestor.
+     * resolved on the whole hierarchy, so a hidden, scheduled or deleted category in between
+     * does not cut a descendant off its excluded ancestor.
      *
      * @param int[] $excluded
      * @return array<int, array<string, mixed>>
@@ -282,8 +281,8 @@ class CategoryTreeRepository
     }
 
     /**
-     * Parent uid of every category of the default language that is not deleted, regardless of
-     * visibility or schedule.
+     * Parent uid of every category of the default language, regardless of visibility, schedule
+     * or deletion: deleting a category leaves its children in place.
      *
      * @return array<int, int>
      */
@@ -294,7 +293,7 @@ class CategoryTreeRepository
         }
 
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
-        $queryBuilder->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $queryBuilder->getRestrictions()->removeAll();
 
         $rows = $queryBuilder
             ->select('uid', 'parent')
