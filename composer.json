@@ -21,7 +21,8 @@
 	"homepage": "https://extensions.typo3.org/extension/category_tree",
 	"support": {
 		"issues": "https://github.com/maikschneider/category-tree/issues",
-		"source": "https://github.com/maikschneider/category-tree"
+		"source": "https://github.com/maikschneider/category-tree",
+		"docs": "https://docs.typo3.org/p/maikschneider/category-tree/main/en-us/"
 	},
 	"require": {
 		"php": "^8.2",

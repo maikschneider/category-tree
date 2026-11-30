@@ -14,7 +14,7 @@ use MaikSchneider\CategoryTree\Domain\Repository\CategoryTreeRepository;
  * extension configuration, the module registry and TSconfig. This class is a plain DI
  * service, so an integration can replace it with a decorator (Services.yaml) to derive
  * entry points from anything else without touching the controller — the settings carry the
- * module identifier for that. See Documentation/EntryPoints.md.
+ * module identifier for that. See Documentation/Developer/EntryPointResolver.rst.
  */
 class EntryPointResolver
 {

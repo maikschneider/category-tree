@@ -26,6 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   search, rootline and descendants endpoints and the Categories module to the mounted
   branches, like TYPO3's own category selector.
 
+### Changed
+
+- Documentation moved to docs.typo3.org (RST).
+
 ### Fixed
 
 - A request the tree replaced with a newer one no longer reports itself as an error. Only

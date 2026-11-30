@@ -11,7 +11,14 @@ ddev init-typo3            # backend with demo categories, admin / Passw0rd!
 npm install
 ```
 
-`ddev init-typo3` drops all tables in the DDEV database before it reinstalls TYPO3.
+`ddev init-typo3` drops all tables in the DDEV database before it reinstalls TYPO3. It
+imports the functional test fixtures as demo content (a small tree with nested, hidden and
+scheduled categories) and prints the backend URL. Override the admin credentials with
+`TYPO3_SETUP_ADMIN_USERNAME` / `TYPO3_SETUP_ADMIN_PASSWORD`.
+
+`npm run watch` rebuilds the JavaScript on change. After a rebuild, run
+`ddev exec vendor/bin/typo3 cache:flush` and hard-reload the backend: the browser otherwise
+keeps the previous bundle, which is served under an unchanged URL.
 
 ## Before opening a pull request
 
@@ -31,6 +38,12 @@ that CI turns into pull request annotations.
 The compiled `Resources/Public/JavaScript/category-tree-element.js` is committed, because
 TYPO3 serves it directly. CI fails if it is out of sync with the TypeScript source, so
 run `npm run build` whenever you touch `Resources/Private/TypeScript`.
+
+The documentation in `Documentation/` is rendered for docs.typo3.org. Check it locally with
+
+```bash
+docker run --rm -v "$(pwd)":/project ghcr.io/typo3-documentation/render-guides:latest --config=Documentation --no-progress --fail-on-log
+```
 
 ## Conventions
 
