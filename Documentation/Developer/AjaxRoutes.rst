@@ -42,8 +42,8 @@ hands the other URLs out with ``module`` already set.
     *   - ``ajax_category_tree_descendants``
         - ``identifier``
         - ``{"descendants": [...]}``: the UIDs of every category below
-          ``identifier``, hidden ones included, deepest first. Used to delete a
-          whole branch.
+          ``identifier``, hidden, scheduled and expired ones included, deepest
+          first. Used to delete a whole branch.
 
 The data and filter routes return the items described in
 :ref:`developer-events-item-keys`, after

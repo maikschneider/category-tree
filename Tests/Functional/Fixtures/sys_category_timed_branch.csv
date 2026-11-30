@@ -1,0 +1,7 @@
+"sys_category",,,,,,,,,,
+,"uid","pid","parent","sorting","title","hidden","deleted","sys_language_uid","starttime","endtime"
+,21,1,5,768,"Next season",0,0,0,4102444800,0
+,22,1,21,256,"Parsnip",0,0,0,0,0
+,23,1,5,1024,"Last season",0,0,0,0,946684800
+,24,1,23,256,"Turnip",0,0,0,0,0
+,25,1,23,512,"Swede",0,1,0,0,0
