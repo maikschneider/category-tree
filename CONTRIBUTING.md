@@ -1,4 +1,4 @@
-# Contributing
+# Contributing to category-tree
 
 Thanks for taking the time.
 
@@ -7,6 +7,7 @@ Thanks for taking the time.
 ```bash
 ddev start
 ddev composer install
+ddev init-typo3            # backend with demo categories, admin / Passw0rd!
 npm install
 ```
 
@@ -16,9 +17,12 @@ npm install
 ddev composer sca          # php-cs-fixer, phpstan, editorconfig, xliff
 ddev composer test:unit
 ddev composer test:functional
+ddev playwright test       # acceptance tests, see Tests/Playwright/README.md
 npm run tsc                # type check
 npm run build              # rebuild the committed JavaScript bundle
 ```
+
+`ddev composer ci:sca` runs the same tools read-only, as in CI.
 
 The compiled `Resources/Public/JavaScript/category-tree-element.js` is committed, because
 TYPO3 serves it directly. CI fails if it is out of sync with the TypeScript source, so
@@ -31,3 +35,13 @@ run `npm run build` whenever you touch `Resources/Private/TypeScript`.
 - New user-facing strings go into both `locallang*.xlf` and their `de.` counterparts.
 - Every behavioural change needs a test. Repository and controller logic is covered by
   functional tests; configuration and resolution logic by unit tests.
+
+## Commits and Pull Requests
+
+- [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) (`feat:`, `fix:`, `docs:`, …)
+- One pull request per issue, body `Resolves #N.`
+- Add an entry to the `[Unreleased]` section of `CHANGELOG.md` for user-visible changes
+
+## License
+
+By contributing, you agree that your contributions will be licensed under GPL-2.0-or-later.

@@ -18,6 +18,7 @@
 			"role": "Developer"
 		}
 	],
+	"homepage": "https://extensions.typo3.org/extension/category_tree",
 	"support": {
 		"issues": "https://github.com/maikschneider/category-tree/issues",
 		"source": "https://github.com/maikschneider/category-tree"
@@ -73,7 +74,9 @@
 	},
 	"extra": {
 		"typo3/cms": {
-			"cms-package-dir": "{$vendor-dir}/typo3/cms",
+			"Package": {
+				"providesPackages": {}
+			},
 			"extension-key": "category_tree",
 			"version": "0.1.0",
 			"web-dir": "public"
