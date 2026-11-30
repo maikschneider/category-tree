@@ -43,9 +43,11 @@ Then read the selected category in your controller:
         // ...
     }
 
-That is the entire contract. The tree keeps the other query parameters of
-your module when the selection changes, so paging, filters and sorting survive
-a click in the tree.
+That is the entire contract. When the content area shows the module's
+registered route, a click in the tree keeps its other query parameters, so
+paging, filters and sorting survive. Parameters already part of the
+registered module link take precedence, and on any other route of the module
+the selection loads the registered link with nothing but ``category`` set.
 
 To give your module its own entry points, depth or root node, see
 :ref:`configuration-module-settings`.

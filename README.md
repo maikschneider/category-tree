@@ -36,7 +36,7 @@ return [
 ];
 ```
 
-Your controller reads `$request->getQueryParams()['category']`. That is the entire contract.
+Your controller reads `$request->getQueryParams()['category'] ?? 0`. That is the entire contract.
 
 ![The category tree next to the Categories module, with a selected category open in the regular TYPO3 record form](Documentation/Images/category-tree.png)
 

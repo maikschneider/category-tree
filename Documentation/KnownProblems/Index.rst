@@ -9,12 +9,15 @@ Deleting from the context menu leaves the subcategories behind
     category itself: ``DataHandler`` cascades a delete for pages, not for
     categories. Its subcategories stay in the database without a visible
     parent and drop out of the tree. Delete a branch from the tree instead
-    (see :ref:`usage-edit`), which deletes every category below it first.
+    (see :ref:`usage-edit`), which deletes the categories below it first.
 
 Scheduled categories are left out
     A category before its start time or after its end time is not shown,
     together with the branch below it, even with
-    :confval:`extconf-showHiddenCategories` enabled.
+    :confval:`extconf-showHiddenCategories` enabled. Deleting a branch from
+    the tree skips such a category and its branch as well, so they stay in
+    the database below a deleted parent. Clear the start and end time before
+    deleting a branch that contains one.
 
 Default language only
     The tree shows the categories of the default language with their default

@@ -138,4 +138,6 @@ not reach the client. Extend ``statusInformation`` or ``labels`` instead.
 
     Removing items from the payload hides them from the tree, but it does not
     restrict access: the records stay reachable through other backend modules.
-    Use :ref:`category mounts <configuration-permissions>` for that.
+    :ref:`Category mounts <configuration-permissions>` restrict the tree
+    itself, including its search and endpoints; access elsewhere is governed
+    by the user's record permissions.

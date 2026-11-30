@@ -49,8 +49,10 @@ backend user's group, a site setting or the state of another record:
         }
     }
 
-The resolver is consulted on every data and filter request, so the tree
-follows whatever the decorator returns without any client-side state.
+The resolver is consulted whenever the tree loads its roots and on every
+search, so the tree follows whatever the decorator returns without any
+client-side state. Expanding a node only loads its children and does not
+consult it: changed entry points show up after a reload of the tree.
 
 ..  _developer-entry-point-resolver-return:
 

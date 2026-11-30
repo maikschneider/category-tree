@@ -44,8 +44,9 @@ when a hidden, scheduled or deleted category sits in between. The records
 themselves are untouched, and a module can exclude a different set.
 
 Excluding categories is not an access restriction: the records stay reachable
-through other backend modules. Use :ref:`category mounts
-<configuration-permissions>` to restrict what a user may see.
+through other backend modules. :ref:`Category mounts
+<configuration-permissions>` restrict what a user sees in the tree and its
+endpoints; access elsewhere is governed by the user's record permissions.
 
 ..  _configuration-root-node:
 
