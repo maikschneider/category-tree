@@ -20,6 +20,8 @@ A reusable **category tree navigation component** for TYPO3 backend modules, plu
 <?php
 // EXT:my_ext/Configuration/Backend/Modules.php
 
+use MyVendor\MyExt\Controller\ReportController;
+
 return [
     'myext_reports' => [
         'parent' => 'web',
@@ -28,7 +30,7 @@ return [
         'inheritNavigationComponentFromMainModule' => false,
         'navigationComponent' => '@maikschneider/category-tree/category-tree-element',
         'routes' => [
-            '_default' => ['target' => \MyVendor\MyExt\Controller\ReportController::class . '::handleRequest'],
+            '_default' => ['target' => ReportController::class . '::handleRequest'],
         ],
     ],
 ];
