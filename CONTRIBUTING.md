@@ -11,6 +11,8 @@ ddev init-typo3            # backend with demo categories, admin / Passw0rd!
 npm install
 ```
 
+`ddev init-typo3` drops all tables in the DDEV database before it reinstalls TYPO3.
+
 ## Before opening a pull request
 
 ```bash
@@ -22,7 +24,9 @@ npm run tsc                # type check
 npm run build              # rebuild the committed JavaScript bundle
 ```
 
-`ddev composer ci:sca` runs the same tools read-only, as in CI.
+`ddev composer ci:sca` is the read-only variant of `sca` that CI runs. Its php-cs-fixer and
+phpstan steps don't fail; they write checkstyle reports (`php-cs-fixer.xml`, `phpstan.xml`)
+that CI turns into pull request annotations.
 
 The compiled `Resources/Public/JavaScript/category-tree-element.js` is committed, because
 TYPO3 serves it directly. CI fails if it is out of sync with the TypeScript source, so
