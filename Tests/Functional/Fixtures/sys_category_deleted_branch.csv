@@ -1,0 +1,4 @@
+"sys_category",,,,,,,,
+,"uid","pid","parent","sorting","title","hidden","deleted","sys_language_uid"
+,13,1,5,1024,"Old roots",0,1,0
+,14,1,13,256,"Radish",0,0,0

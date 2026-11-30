@@ -35,3 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is validated, and the tree stops carrying one into the following selections.
 - Clearing the tree search keeps the category selected in the filtered tree in view: its
   ancestors are expanded and it stays selected, as in TYPO3's page tree.
+- `excludeCategories` covers the whole branch: a category below an excluded one can no longer
+  be used as an entry point or a category mount, or be read by uid or rootline, also when a
+  hidden, scheduled or deleted category sits in between.
