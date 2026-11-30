@@ -409,6 +409,22 @@ export class EditableCategoryTree extends Tree {
     super.errorNotification(error);
   }
 
+  /**
+  * Announces a cleared search once the unfiltered nodes are back, so the navigation
+  * component can reveal the selected node in them. Core 14.3 dispatches
+  * `typo3:tree:filter-reset` for this, 13.4 has no such event and does not wait for the
+  * reload it starts — which is why the reload is awaited here before announcing.
+  */
+  public override async resetFilter(): Promise<void> {
+    const reloaded = this.loadComplete;
+    const reset = super.resetFilter();
+    if (this.loading) {
+      await reloaded;
+    }
+    await reset;
+    this.dispatchEvent(new CustomEvent('typo3:categorytree:filter-reset'));
+  }
+
   private requestTreeUpdate(params: string): Promise<any> {
     return (new AjaxRequest(top.TYPO3.settings.ajaxUrls.record_process))
       .post(params, {
@@ -521,6 +537,7 @@ export class CategoryTreeNavigationComponent extends TreeModuleState(LitElement)
           @typo3:tree:node-selected=${this.loadContent}
           @typo3:tree:node-context=${this.showContextMenu}
           @typo3:tree:nodes-prepared=${this.selectActiveNodeInLoadedNodes}
+          @typo3:categorytree:filter-reset=${this.revealSelectedNode}
         ></typo3-backend-navigation-component-category-tree-tree>
       </div>
     `)}`;
@@ -565,6 +582,29 @@ export class CategoryTreeNavigationComponent extends TreeModuleState(LitElement)
 
     return this.tree;
   }
+
+  /**
+  * Clearing the search swaps the filtered nodes for the unfiltered ones, in which the
+  * selected category may be collapsed or not loaded at all. Loads it through its rootline
+  * if needed and expands its ancestors, like core 14.3's TreeModuleState.revealActiveNode(),
+  * which 13.4 lacks.
+  */
+  private readonly revealSelectedNode = async (): Promise<void> => {
+    const tree = this.resolveTree();
+    await this.fetchActiveNodeIfMissing();
+    const node = tree.getSelectedNodes()[0];
+    // A search typed in the meantime has replaced the nodes again.
+    if (!node || tree.searchTerm) {
+      return;
+    }
+    await tree.expandNodeParents(node);
+    // 13.4 restores the unfiltered nodes without the proxy that re-renders the tree when
+    // one of them changes.
+    tree.requestUpdate();
+    await tree.updateComplete;
+    // 13.4 has no public way to scroll a node into view.
+    (tree as { scrollNodeIntoViewIfNeeded?: (node: TreeNodeInterface) => void }).scrollNodeIntoViewIfNeeded?.(node);
+  };
 
   private readonly refresh = (): void => {
     this.resolveTree()?.refreshOrFilterTree();

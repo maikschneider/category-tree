@@ -178,6 +178,22 @@ test.describe('Category tree navigation', () => {
       await expect(nodeLabel(page, CATEGORY.vegetables)).toHaveText('Vegetables');
       await expect(node(page, CATEGORY.fruits)).toHaveCount(0);
     });
+
+    test('reveals the node selected in a filtered tree without a root node', async ({ page }) => {
+      // Without the root node, the filtered nodes match the ones loaded before the search,
+      // so the tree restores those instead of reloading, with Fruits still collapsed.
+      setUserTsConfig('mod.category_tree.categoryTree.showRootNode = 0');
+      await openCategoryModule(page, { expectRootNode: false });
+      await searchTree(page, 'apple');
+      await selectNode(page, CATEGORY.apple);
+      await expect.poll(() => moduleUrl(page)).toContain('category=2');
+
+      await searchTree(page, '');
+
+      await expect(node(page, CATEGORY.vegetables)).toBeVisible();
+      await expect(node(page, CATEGORY.fruits)).toHaveAttribute('aria-expanded', 'true');
+      await expect(node(page, CATEGORY.apple)).toHaveClass(/node-selected/);
+    });
   });
 
   test('filters the tree and keeps the ancestors of a match', async ({ page }) => {
@@ -204,5 +220,20 @@ test.describe('Category tree navigation', () => {
     await searchTree(page, '');
 
     await expect(node(page, CATEGORY.vegetables)).toBeVisible();
+  });
+
+  test('reveals the node selected in a filtered tree when the search is cleared', async ({ page }) => {
+    // Granny Smith sits below the levels fetched up front, so only the filter loaded it.
+    await searchTree(page, 'granny');
+    await selectNode(page, CATEGORY.grannySmith);
+    await expect.poll(() => moduleUrl(page)).toContain('category=4');
+
+    await searchTree(page, '');
+
+    await expect(node(page, CATEGORY.vegetables)).toBeVisible();
+    await expect(node(page, CATEGORY.fruits)).toHaveAttribute('aria-expanded', 'true');
+    await expect(node(page, CATEGORY.apple)).toHaveAttribute('aria-expanded', 'true');
+    await expect(node(page, CATEGORY.grannySmith)).toBeVisible();
+    await expect(node(page, CATEGORY.grannySmith)).toHaveClass(/node-selected/);
   });
 });

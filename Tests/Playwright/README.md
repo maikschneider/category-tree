@@ -17,7 +17,7 @@ session for watching a run.
 `e2e/tree.spec.ts` — the navigation component: it replaces the page tree, renders at a
 usable height, shows the root node and top-level categories, hides deleted and translated
 records, includes hidden ones, loads deeper levels on demand, and filters while keeping the
-ancestors of a match.
+ancestors of a match and revealing the selected node once the search is cleared.
 
 `e2e/module.spec.ts` — the Categories module: registration and translated title, the empty
 state, opening a category (including a lazily loaded one) in the regular record form,
