@@ -13,5 +13,10 @@ config/sites/
 config/system/settings.php
 .Build
 .vscode/
+.DS_Store
+composer.lock
+Documentation-GENERATED-temp
+.claude
+.codegraph
 Tests/Playwright/test-results/
 Tests/Playwright/playwright-report/
