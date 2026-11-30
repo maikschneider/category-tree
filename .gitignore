@@ -7,6 +7,8 @@ bin/
 .idea
 .phpunit.cache
 .php-cs-fixer.cache
+coverage/
+coverage.*.xml
 php-cs-fixer.xml
 phpstan.xml
 config/sites/
