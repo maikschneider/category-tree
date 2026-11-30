@@ -17,7 +17,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  * 2. the module registry — the defaults a module ships in its own ext_localconf.php
  * 3. User TSconfig — what an integrator sets per user or group
  *
- * See Documentation/ModuleSettings.md.
+ * See Documentation/Configuration/ModuleSettings.rst.
  */
 class ModuleSettingsResolver implements SingletonInterface
 {

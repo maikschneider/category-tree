@@ -341,7 +341,7 @@ class CategoryTreeController
     }
 
     /**
-     * Listeners hand badges over as plain arrays (see Documentation/Events.md), which core's
+     * Listeners hand badges over as plain arrays (see Documentation/Developer/Events.rst), which core's
      * tree item only accepts as DTOs. Ready-made DTOs pass through unchanged.
      *
      * @return list<StatusInformation>
