@@ -112,6 +112,9 @@ export class EditableCategoryTree extends Tree {
   protected override allowNodeDrag: boolean = true;
   protected override allowNodeSorting: boolean = true;
 
+  // The latest reload of the whole tree, see resetFilter().
+  private reload: Promise<void> | null = null;
+
   public sendChangeCommand(data: NodeChangeCommandDataInterface): void {
     let params: string = '';
     let targetUid: string = '0';
@@ -412,20 +415,20 @@ export class EditableCategoryTree extends Tree {
   /**
   * Announces a cleared search once the unfiltered nodes are back, so the navigation
   * component can reveal the selected node in them. Core 14.3 dispatches
-  * `typo3:tree:filter-reset` for this and returns a promise covering the reload. 13.4 has
-  * no such event and returns nothing while the reload it may start keeps running, so a
-  * load started here is awaited. One that was already running, like a pending filter
-  * request, is not: it never resolves loadComplete.
+  * `typo3:tree:filter-reset` for this and waits for the reload it may start; 13.4 has no
+  * such event and leaves that reload running, so it is awaited here.
   */
   public override async resetFilter(): Promise<void> {
-    const reloaded = this.loadComplete;
-    const wasLoading = this.loading;
-    const reset: unknown = super.resetFilter();
-    if (!(reset instanceof Promise) && !wasLoading && this.loading) {
-      await reloaded;
-    }
-    await reset;
+    this.reload = null;
+    await super.resetFilter();
+    await this.reload;
     this.dispatchEvent(new CustomEvent('typo3:categorytree:filter-reset'));
+  }
+
+  public override loadData(): Promise<void> {
+    this.reload = super.loadData();
+
+    return this.reload;
   }
 
   private requestTreeUpdate(params: string): Promise<any> {
