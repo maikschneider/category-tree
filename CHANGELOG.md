@@ -43,5 +43,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   be used as an entry point or a category mount, or be read by uid or rootline, also when a
   hidden, scheduled or deleted category sits in between.
 - Deleting a branch from the tree also deletes the categories below it that are before their
-  start time or after their end time, together with their own branches. They used to stay in
-  the database below a deleted parent.
+  start time or after their end time, or sit below a deleted category, together with their own
+  branches. They used to stay in the database below a deleted parent.

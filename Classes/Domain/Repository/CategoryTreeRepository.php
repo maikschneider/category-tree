@@ -107,17 +107,17 @@ class CategoryTreeRepository
     /**
      * UIDs of every category below the given one, deepest first, so a caller may delete
      * them in order without ever orphaning a record. Hidden, scheduled and expired
-     * categories are part of the branch, deleted ones are not.
+     * categories are part of the branch, deleted ones are not, but a category below a
+     * deleted one still is.
      *
      * @return int[]
      */
     public function findDescendantUids(int $categoryUid): array
     {
+        $hierarchy = $this->fetchHierarchy();
         $childrenByParent = [];
-        foreach ($this->fetchHierarchy() as $uid => $category) {
-            if (!$category['deleted']) {
-                $childrenByParent[$category['parent']][] = $uid;
-            }
+        foreach ($hierarchy as $uid => $category) {
+            $childrenByParent[$category['parent']][] = $uid;
         }
 
         $descendants = [];
@@ -133,7 +133,10 @@ class CategoryTreeRepository
             $queue = array_merge($queue, $childrenByParent[$uid] ?? []);
         }
 
-        return array_reverse(array_keys($descendants));
+        return array_values(array_filter(
+            array_reverse(array_keys($descendants)),
+            static fn (int $uid): bool => !$hierarchy[$uid]['deleted']
+        ));
     }
 
     /**
