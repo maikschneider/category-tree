@@ -10,6 +10,7 @@ import {
   openCategoryModule,
   reportRequestFailure,
   moduleUrl,
+  mysql,
   resetCategories,
   seedModuleState,
   selectNode,
@@ -194,6 +195,27 @@ test.describe('Category tree navigation', () => {
       await expect(node(page, CATEGORY.fruits)).toHaveAttribute('aria-expanded', 'true');
       await expect(node(page, CATEGORY.apple)).toHaveClass(/node-selected/);
     });
+
+    test('reveals the selected node when the search is cleared during a filter request', async ({ page }) => {
+      setUserTsConfig('mod.category_tree.categoryTree.showRootNode = 0');
+      await openCategoryModule(page, { expectRootNode: false });
+      await searchTree(page, 'apple');
+      await selectNode(page, CATEGORY.apple);
+      await expect.poll(() => moduleUrl(page)).toContain('category=2');
+
+      // The answer to the refined search never arrives, so the tree is still loading when
+      // the search is cleared.
+      const pendingFilter = /category-tree\/filter.*q=appl$/;
+      await page.route(pendingFilter, () => {});
+      const filterRequest = page.waitForRequest(pendingFilter);
+      await searchTree(page, 'appl');
+      await filterRequest;
+      await searchTree(page, '');
+
+      await expect(node(page, CATEGORY.vegetables)).toBeVisible();
+      await expect(node(page, CATEGORY.fruits)).toHaveAttribute('aria-expanded', 'true');
+      await expect(node(page, CATEGORY.apple)).toHaveClass(/node-selected/);
+    });
   });
 
   test('filters the tree and keeps the ancestors of a match', async ({ page }) => {
@@ -235,5 +257,19 @@ test.describe('Category tree navigation', () => {
     await expect(node(page, CATEGORY.apple)).toHaveAttribute('aria-expanded', 'true');
     await expect(node(page, CATEGORY.grannySmith)).toBeVisible();
     await expect(node(page, CATEGORY.grannySmith)).toHaveClass(/node-selected/);
+  });
+
+  test('scrolls the node revealed after a search into view', async ({ page }) => {
+    const fillers = Array.from({ length: 60 }, (_, index) => `(1, 0, ${index + 1}, 'Filler ${index + 1}')`);
+    mysql(`INSERT INTO sys_category (pid, parent, sorting, title) VALUES ${fillers.join(', ')};`);
+    await openCategoryModule(page);
+    await searchTree(page, 'granny');
+    await selectNode(page, CATEGORY.grannySmith);
+    await expect.poll(() => moduleUrl(page)).toContain('category=4');
+
+    await searchTree(page, '');
+
+    await expect(tree(page).locator('[role="treeitem"]', { hasText: 'Filler' }).first()).toBeAttached();
+    await expect(node(page, CATEGORY.grannySmith)).toBeInViewport();
   });
 });

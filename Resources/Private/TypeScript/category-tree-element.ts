@@ -412,13 +412,16 @@ export class EditableCategoryTree extends Tree {
   /**
   * Announces a cleared search once the unfiltered nodes are back, so the navigation
   * component can reveal the selected node in them. Core 14.3 dispatches
-  * `typo3:tree:filter-reset` for this, 13.4 has no such event and does not wait for the
-  * reload it starts — which is why the reload is awaited here before announcing.
+  * `typo3:tree:filter-reset` for this and returns a promise covering the reload. 13.4 has
+  * no such event and returns nothing while the reload it may start keeps running, so a
+  * load started here is awaited. One that was already running, like a pending filter
+  * request, is not: it never resolves loadComplete.
   */
   public override async resetFilter(): Promise<void> {
     const reloaded = this.loadComplete;
-    const reset = super.resetFilter();
-    if (this.loading) {
+    const wasLoading = this.loading;
+    const reset: unknown = super.resetFilter();
+    if (!(reset instanceof Promise) && !wasLoading && this.loading) {
       await reloaded;
     }
     await reset;
@@ -602,8 +605,16 @@ export class CategoryTreeNavigationComponent extends TreeModuleState(LitElement)
     // one of them changes.
     tree.requestUpdate();
     await tree.updateComplete;
-    // 13.4 has no public way to scroll a node into view.
-    (tree as { scrollNodeIntoViewIfNeeded?: (node: TreeNodeInterface) => void }).scrollNodeIntoViewIfNeeded?.(node);
+    // 13.4 only has a private equivalent of the scroll method.
+    const scrollable = tree as unknown as {
+      scrollNodeIntoViewIfNeeded?: (node: TreeNodeInterface) => void,
+      scrollNodeIntoVisibleArea?: (node: TreeNodeInterface) => void,
+    };
+    if (scrollable.scrollNodeIntoViewIfNeeded) {
+      scrollable.scrollNodeIntoViewIfNeeded(node);
+    } else {
+      scrollable.scrollNodeIntoVisibleArea?.(node);
+    }
   };
 
   private readonly refresh = (): void => {
