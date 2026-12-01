@@ -74,9 +74,8 @@ Move or copy
 Delete
     Start dragging a category and drop it onto the delete icon that appears
     next to it. After a confirmation the category is deleted together with
-    every category below it, hidden ones included. A subcategory before its
-    start time or after its end time, and everything below it, is not part of
-    that and stays in the database, see :ref:`known-problems`.
+    every category below it, including hidden ones and those before their
+    start time or after their end time.
 
 Edit, hide, ...
     Right-click a category for the regular TYPO3 context menu.

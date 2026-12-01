@@ -156,8 +156,8 @@ class CategoryTreeController
         }
 
         return new JsonResponse([
-            // Hidden descendants count too: leaving them behind would orphan records the
-            // tree cannot show, let alone delete.
+            // Hidden, scheduled and expired descendants count too: leaving them behind would
+            // orphan records the tree cannot show, let alone delete.
             'descendants' => array_map(strval(...), $this->categoryTreeRepository->findDescendantUids(
                 (int)$identifier
             )),

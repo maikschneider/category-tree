@@ -32,9 +32,9 @@ class CategoryTreeRepository
     private ?array $allCategories = null;
 
     /**
-     * @var array<int, int>|null
+     * @var array<int, array{parent: int, deleted: bool}>|null
      */
-    private ?array $parentMap = null;
+    private ?array $hierarchy = null;
 
     public function __construct(private readonly ConnectionPool $connectionPool)
     {
@@ -106,15 +106,18 @@ class CategoryTreeRepository
 
     /**
      * UIDs of every category below the given one, deepest first, so a caller may delete
-     * them in order without ever orphaning a record.
+     * them in order without ever orphaning a record. Hidden, scheduled and expired
+     * categories are part of the branch, deleted ones are not, but a category below a
+     * deleted one still is.
      *
      * @return int[]
      */
-    public function findDescendantUids(int $categoryUid, bool $includeHidden = true): array
+    public function findDescendantUids(int $categoryUid): array
     {
+        $hierarchy = $this->fetchHierarchy();
         $childrenByParent = [];
-        foreach ($this->loadCategories($includeHidden) as $uid => $category) {
-            $childrenByParent[(int)$category['parent']][] = $uid;
+        foreach ($hierarchy as $uid => $category) {
+            $childrenByParent[$category['parent']][] = $uid;
         }
 
         $descendants = [];
@@ -130,7 +133,10 @@ class CategoryTreeRepository
             $queue = array_merge($queue, $childrenByParent[$uid] ?? []);
         }
 
-        return array_reverse(array_keys($descendants));
+        return array_values(array_filter(
+            array_reverse(array_keys($descendants)),
+            static fn (int $uid): bool => !$hierarchy[$uid]['deleted']
+        ));
     }
 
     /**
@@ -226,7 +232,7 @@ class CategoryTreeRepository
      */
     private function collectExcludedBranches(array $excluded): array
     {
-        $parents = $this->fetchParentMap();
+        $parents = array_map(static fn (array $category): int => $category['parent'], $this->fetchHierarchy());
         $isExcluded = array_fill_keys($excluded, true);
         foreach (array_keys($parents) as $uid) {
             $chain = [];
@@ -281,22 +287,27 @@ class CategoryTreeRepository
     }
 
     /**
-     * Parent uid of every category of the default language, regardless of visibility, schedule
-     * or deletion: deleting a category leaves its children in place.
+     * Parent uid and deletion state of every category of the default language, regardless of
+     * visibility or schedule. Deleted categories are kept: deleting a category leaves its
+     * children in place.
      *
-     * @return array<int, int>
+     * @return array<int, array{parent: int, deleted: bool}>
      */
-    private function fetchParentMap(): array
+    private function fetchHierarchy(): array
     {
-        if ($this->parentMap !== null) {
-            return $this->parentMap;
+        if ($this->hierarchy !== null) {
+            return $this->hierarchy;
         }
 
+        $deletedField = (string)($GLOBALS['TCA'][self::TABLE]['ctrl']['delete'] ?? '');
         $queryBuilder = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
         $queryBuilder->getRestrictions()->removeAll();
+        $queryBuilder->select('uid', 'parent');
+        if ($deletedField !== '') {
+            $queryBuilder->addSelect($deletedField);
+        }
 
         $rows = $queryBuilder
-            ->select('uid', 'parent')
             ->from(self::TABLE)
             ->where(
                 $queryBuilder->expr()->eq(
@@ -304,15 +315,20 @@ class CategoryTreeRepository
                     $queryBuilder->createNamedParameter(0, Connection::PARAM_INT)
                 )
             )
+            ->orderBy('parent', 'ASC')
+            ->addOrderBy('sorting', 'ASC')
             ->executeQuery()
             ->fetchAllAssociative();
 
-        $parents = [];
+        $hierarchy = [];
         foreach ($rows as $row) {
-            $parents[(int)$row['uid']] = (int)$row['parent'];
+            $hierarchy[(int)$row['uid']] = [
+                'parent' => (int)$row['parent'],
+                'deleted' => $deletedField !== '' && (bool)$row[$deletedField],
+            ];
         }
 
-        return $this->parentMap = $parents;
+        return $this->hierarchy = $hierarchy;
     }
 
     /**
