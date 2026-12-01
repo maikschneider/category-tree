@@ -9,9 +9,11 @@ use MaikSchneider\CategoryTree\Event\AfterCategoryTreeItemsPreparedEvent;
 use PHPUnit\Framework\Attributes\Test;
 use Psr\Http\Message\ResponseInterface;
 use TYPO3\CMS\Backend\Dto\Tree\Label\Label;
+use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\EventDispatcher\ListenerProvider;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 
 final class CategoryTreeControllerTest extends FunctionalTestCase
@@ -267,6 +269,40 @@ final class CategoryTreeControllerTest extends FunctionalTestCase
             ['descendants' => ['4', '3', '2']],
             json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR)
         );
+    }
+
+    #[Test]
+    public function deletingABranchWithItsDescendantsLeavesNoCategoryBehind(): void
+    {
+        // DataHandler only deletes records on an existing page.
+        $this->getConnectionPool()->getConnectionForTable('pages')
+            ->insert('pages', ['uid' => 1, 'pid' => 0, 'title' => 'Categories', 'doktype' => 254]);
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/sys_category_timed_branch.csv');
+        $response = $this->createSubject()->fetchDescendantsAction($this->request(['identifier' => '5']));
+        $descendants = json_decode((string)$response->getBody(), true, 512, JSON_THROW_ON_ERROR)['descendants'];
+
+        // The same command map the tree sends: descendants deepest first, the category last.
+        $commands = [];
+        foreach ([...$descendants, '5'] as $uid) {
+            $commands['sys_category'][$uid]['delete'] = 1;
+        }
+        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
+        $dataHandler->start([], $commands);
+        $dataHandler->process_cmdmap();
+
+        $queryBuilder = $this->getConnectionPool()->getQueryBuilderForTable('sys_category');
+        $queryBuilder->getRestrictions()->removeAll();
+        $left = $queryBuilder
+            ->select('uid')
+            ->from('sys_category')
+            ->where($queryBuilder->expr()->eq('deleted', 0))
+            ->orderBy('uid')
+            ->executeQuery()
+            ->fetchFirstColumn();
+
+        self::assertSame([], $dataHandler->errorLog);
+        // Only the Fruits branch and the translation are left.
+        self::assertSame([1, 2, 3, 4, 8], array_map(intval(...), $left));
     }
 
     #[Test]

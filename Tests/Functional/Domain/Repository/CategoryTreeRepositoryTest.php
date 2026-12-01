@@ -128,6 +128,22 @@ final class CategoryTreeRepositoryTest extends FunctionalTestCase
     }
 
     #[Test]
+    public function findDescendantUidsIncludesScheduledAndExpiredCategoriesButNoDeletedOnes(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/sys_category_timed_branch.csv');
+
+        self::assertSame([24, 22, 23, 21, 6], $this->subject->findDescendantUids(5));
+    }
+
+    #[Test]
+    public function findDescendantUidsReachesALiveCategoryBelowADeletedOne(): void
+    {
+        $this->importCSVDataSet(__DIR__ . '/../../Fixtures/sys_category_deleted_branch.csv');
+
+        self::assertSame([14, 6], $this->subject->findDescendantUids(5));
+    }
+
+    #[Test]
     public function findDescendantUidsIsEmptyForALeaf(): void
     {
         self::assertSame([], $this->subject->findDescendantUids(4));

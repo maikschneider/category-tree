@@ -15,9 +15,7 @@ Scheduled categories are left out
     A category before its start time or after its end time is not shown,
     together with the branch below it, even with
     :confval:`extconf-showHiddenCategories` enabled. Deleting a branch from
-    the tree skips such a category and its branch as well, so they stay in
-    the database below a deleted parent. Clear the start and end time before
-    deleting a branch that contains one.
+    the tree still deletes them.
 
 Default language only
     The tree shows the categories of the default language with their default
