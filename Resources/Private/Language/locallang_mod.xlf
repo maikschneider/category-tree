@@ -22,7 +22,7 @@
 				<source>Category not found</source>
 			</trans-unit>
 			<trans-unit id="module.unknownCategory.message">
-				<source>The selected category no longer exists. It may have been deleted in the meantime.</source>
+				<source>The selected category does not exist or is not available in this module.</source>
 			</trans-unit>
 		</body>
 	</file>
