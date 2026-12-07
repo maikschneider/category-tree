@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-01
+
+First release in the TER. Versions 0.1.0 to 0.4.0 were published on Packagist only; their
+changes are included below.
+
 ### Added
 
 - Category tree navigation component for backend modules
@@ -29,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Documentation moved to docs.typo3.org (RST).
+- New extension icon.
 
 ### Fixed
 
